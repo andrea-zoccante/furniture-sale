@@ -33,7 +33,6 @@ settings. Copy an existing block, paste it after a comma, and change the values:
 ```js
 {
   id: "oak-table",
-  category: "furniture",
   status: "available",
   negotiable: true,
   startingPrice: 120,
@@ -47,19 +46,23 @@ settings. Copy an existing block, paste it after a comma, and change the values:
     it: "...",
     en: "...",
     fr: "..."
-  }
+  },
+  // optional: shop links to compare prices
+  compareLinks: [
+    { shop: "Shop name", url: "https://example.com/product", match: "exact" }
+  ]
 }
 ```
 
 | Field | Meaning |
 | --- | --- |
 | `id` | Unique short text, no spaces |
-| `category` | `"furniture"`, `"appliances"` or `"other"` |
 | `status` | `"available"` or `"sold"`. Sold items stay visible, marked as sold |
 | `negotiable` | `true` or `false`. Shows a "negotiable" label |
 | `startingPrice` | A number in EUR, for example `120` |
 | `images` | List of photo paths. The first one is the main photo |
 | `name`, `description` | Text in `it`, `en` and `fr` |
+| `compareLinks` | Optional. Shop links shown as "Compare prices" in the detail view. Each has `shop`, `url` and `match` (`"exact"` = same model, `"similar"` = similar model). Leave it out and the section is hidden |
 
 If a language is missing in `name` or `description`, the Italian text is shown.
 
@@ -93,12 +96,6 @@ To add a new language, for example German (`de`):
    to the language switcher in the page header.
 4. Add a `de` entry to the `name` and `description` of your products
    (optional: Italian is used when it is missing).
-
-## Add a category
-
-The three categories are fixed in the product format. To add another one,
-add a button in the filter bar in the HTML (`data-category="..."`), add its
-label to every language in `translations`, and use the new value in `category`.
 
 ## Publish on GitHub Pages
 
