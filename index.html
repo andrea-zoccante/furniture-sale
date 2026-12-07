@@ -1,0 +1,1139 @@
+<!--
+  =====================================================================
+  FURNITURE & APPLIANCES FOR SALE — single-file showcase site
+  =====================================================================
+  Everything lives in this one file: CSS in <style>, JavaScript in <script>.
+
+  HOW TO ADD OR EDIT A PRODUCT
+    1. Scroll to the <script> section and find the `products` array.
+    2. Copy an existing product block { ... }, paste it, and change the values.
+       - id:            unique short text, no spaces (e.g. "oak-table")
+       - category:      "furniture", "appliances" or "other"
+       - status:        "available" or "sold"
+       - negotiable:    true or false
+       - startingPrice: a number in EUR (e.g. 120)
+       - images:        list of photo paths; the FIRST one is the main photo
+       - name / description: text in "it", "en", "fr". If a language is
+         missing, the Italian text is shown instead.
+
+  HOW TO ADD PHOTOS
+    Put the photo files in the `images/` folder next to this file and list
+    them in the product's `images` array, e.g. "images/oak-table-1.jpg".
+    If a photo is missing, a grey "no photo" box is shown instead.
+
+  HOW TO ADD OR EDIT TRANSLATIONS
+    Interface text (buttons, labels, messages) is in the `translations`
+    object in the <script> section, one block per language.
+    Product text is inside each product's `name` and `description`.
+
+  CONTACT SETTINGS
+    Set WHATSAPP_NUMBER and CONTACT_EMAIL at the top of the <script>.
+  =====================================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Items for sale</title>
+  <style>
+    /* ---------- 1. Variables (colors, spacing) ---------- */
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --border: #e4e4e0;
+      --text: #1f1f1f;
+      --muted: #6b6b6b;
+      --accent: #2f6f4f;
+      --accent-text: #ffffff;
+      --sold: #b3261e;
+      --placeholder: #ececea;
+      --radius: 10px;
+      --gap: 1.25rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161616;
+        --surface: #1f1f1f;
+        --border: #333333;
+        --text: #ededed;
+        --muted: #a3a3a3;
+        --accent: #5fb38a;
+        --accent-text: #0f1f17;
+        --sold: #f2827a;
+        --placeholder: #2a2a2a;
+      }
+    }
+
+    /* ---------- 2. Base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    img { display: block; max-width: 100%; }
+
+    /* Make sure the "hidden" attribute always wins over display rules below */
+    [hidden] { display: none !important; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* ---------- 3. Header ---------- */
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 2rem 1rem 1rem;
+    }
+
+    .site-header .intro { flex: 1 1 320px; }
+
+    .site-header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+    }
+
+    .site-header p {
+      margin: 0.25rem 0 0;
+      color: var(--muted);
+      max-width: 60ch;
+    }
+
+    /* Language switcher */
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .lang-btn {
+      padding: 0.35rem 0.75rem;
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .lang-btn + .lang-btn { border-left: 1px solid var(--border); }
+
+    .lang-btn:hover { color: var(--text); }
+
+    .lang-btn[aria-pressed="true"] {
+      color: var(--accent-text);
+      background: var(--accent);
+    }
+
+    .lang-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* ---------- 4. Category filter ---------- */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+    }
+
+    .filter-btn {
+      padding: 0.4rem 0.9rem;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-btn:hover { border-color: var(--muted); }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ---------- 5. Grid and cards ---------- */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: var(--gap);
+      padding: 1rem 0 2rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .card:hover { border-color: var(--muted); }
+
+    /* Clickable part of the card (photo + text) that opens the detail view */
+    .card-main {
+      display: block;
+      width: 100%;
+      flex: 1;
+      text-align: left;
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .card-main:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .card-actions {
+      padding: 0 1rem 1rem;
+    }
+
+    .card-media {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: var(--placeholder);
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-body {
+      padding: 0.75rem 1rem 1rem;
+    }
+
+    .card-name {
+      margin: 0 0 0.25rem;
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .price {
+      font-weight: 600;
+    }
+
+    .negotiable {
+      display: inline-block;
+      margin-left: 0.4rem;
+      padding: 0.05rem 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent);
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+
+    .badge-sold {
+      position: absolute;
+      top: 0.6rem;
+      left: 0.6rem;
+      padding: 0.15rem 0.6rem;
+      background: var(--sold);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-radius: 4px;
+    }
+
+    /* Sold items stay visible but are clearly dimmed */
+    .card.is-sold .card-media img,
+    .card.is-sold .placeholder { filter: grayscale(1); opacity: 0.6; }
+    .card.is-sold .card-body { opacity: 0.7; }
+    .card.is-sold .price { text-decoration: line-through; }
+
+    .empty {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      text-align: center;
+      padding: 2rem 0;
+    }
+
+    /* ---------- 6. Detail view (overlay with gallery) ---------- */
+    body.no-scroll { overflow: hidden; }
+
+    .detail {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .detail-panel {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: var(--radius);
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .detail-close {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      z-index: 2;
+      width: 2.5rem;
+      height: 2.5rem;
+      font-size: 1.5rem;
+      line-height: 1;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .gallery { padding: 1rem; }
+
+    .gallery-stage {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: var(--placeholder);
+      border-radius: calc(var(--radius) - 4px);
+      overflow: hidden;
+    }
+
+    .gallery-image {
+      width: 100%;
+      height: 100%;
+    }
+
+    .gallery-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .gallery-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2.5rem;
+      height: 2.5rem;
+      font-size: 1.25rem;
+      line-height: 1;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.45);
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .gallery-nav:hover { background: rgba(0, 0, 0, 0.65); }
+    .gallery-prev { left: 0.5rem; }
+    .gallery-next { right: 0.5rem; }
+
+    .gallery-counter {
+      position: absolute;
+      bottom: 0.5rem;
+      right: 0.5rem;
+      padding: 0.1rem 0.5rem;
+      font-size: 0.8rem;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 999px;
+    }
+
+    .thumbs {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .thumb {
+      flex: 0 0 auto;
+      width: 64px;
+      height: 48px;
+      padding: 0;
+      overflow: hidden;
+      background: var(--placeholder);
+      border: 2px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb .placeholder { font-size: 0.65rem; }
+
+    .thumb[aria-current="true"] { border-color: var(--accent); }
+
+    .detail-info {
+      padding: 0 1rem 1.25rem;
+    }
+
+    .detail-info h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.4rem;
+      padding-right: 2.5rem; /* room for the close button */
+    }
+
+    .detail-price { font-size: 1.25rem; }
+
+    .badge-sold.inline {
+      position: static;
+      display: inline-block;
+      margin-left: 0.4rem;
+      vertical-align: middle;
+    }
+
+    .detail-description {
+      margin: 1rem 0;
+      white-space: pre-line; /* keeps line breaks written in the description */
+    }
+
+    /* ---------- Contact buttons (WhatsApp + email) ---------- */
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1rem;
+    }
+
+    .btn-whatsapp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 1rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      text-decoration: none;
+    }
+
+    .btn-whatsapp:hover { filter: brightness(1.08); }
+
+    /* Sold items: contact still possible, but the button is less prominent */
+    .is-sold-contact .btn-whatsapp {
+      color: var(--accent);
+      background: transparent;
+    }
+
+    .link-email {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .link-email:hover { color: var(--text); }
+
+    .btn-whatsapp:focus-visible,
+    .link-email:focus-visible,
+    .gallery-nav:focus-visible,
+    .detail-close:focus-visible,
+    .thumb:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ---------- 7. Image placeholder (shown when a photo is missing) ---------- */
+    .placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--placeholder);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+      padding: 0 1rem 2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* The line sits on the text so it lines up with the content above */
+    .site-footer p {
+      margin: 0;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ---------- 8. Responsive ---------- */
+
+    /* Never let long words (e.g. in a description) widen the page */
+    .card-name,
+    .detail-info h2,
+    .detail-description { overflow-wrap: anywhere; }
+
+    .detail-panel { overscroll-behavior: contain; }
+
+    /* Keep very tall or very wide photos from taking over the screen */
+    .gallery-stage { max-height: 70vh; }
+
+    /* Touch screens (phones, tablets): bigger tap targets, about 44px */
+    @media (pointer: coarse) {
+      .filter-btn,
+      .lang-btn,
+      .btn-whatsapp { min-height: 44px; }
+
+      .lang-btn { padding-inline: 1rem; }
+      .filter-btn { padding-inline: 1.1rem; }
+
+      .detail-close,
+      .gallery-nav { width: 44px; height: 44px; }
+
+      .thumb { width: 72px; height: 54px; }
+
+      .link-email { padding: 0.6rem 0.25rem; }
+    }
+
+    /* Tablets and larger: detail view with photos on the left, text on the right */
+    @media (min-width: 700px) {
+      .detail-panel {
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        align-items: start;
+      }
+
+      .gallery { padding: 1.25rem; }
+
+      .detail-info { padding: 1.25rem 1.25rem 1.25rem 0.25rem; }
+
+      .site-header { padding-top: 2.5rem; }
+    }
+
+    /* Phones: the detail view fills the whole screen */
+    @media (max-width: 599px) {
+      .site-header { padding-top: 1.25rem; }
+      .site-header h1 { font-size: 1.4rem; }
+
+      .detail { padding: 0; }
+
+      .detail-panel {
+        position: static;        /* so the close button stays fixed on screen */
+        max-width: none;
+        height: 100%;
+        max-height: none;
+        border-radius: 0;
+        align-content: start;
+      }
+
+      /* Easy-to-tap contact button across the full width */
+      .detail-info .contact .contact { flex: 1 1 100%; justify-content: center; }
+      .detail-info .btn-whatsapp { flex: 1 1 100%; }
+
+      .grid { gap: 1rem; }
+    }
+
+    /* Very small phones */
+    @media (max-width: 360px) {
+      .site-header h1 { font-size: 1.25rem; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header container">
+    <div class="intro">
+      <h1 data-i18n="siteTitle">Items for sale</h1>
+      <p data-i18n="siteSubtitle"></p>
+    </div>
+
+    <!-- Language switcher: data-lang must match a key in `translations` -->
+    <div id="lang-switch" class="lang-switch" role="group" data-i18n-label="languageLabel" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="it" lang="it" title="Italiano">IT</button>
+      <button type="button" class="lang-btn" data-lang="en" lang="en" title="English">EN</button>
+      <button type="button" class="lang-btn" data-lang="fr" lang="fr" title="Français">FR</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Category filter: data-category must match the product "category" values -->
+    <nav id="filters" class="filters" data-i18n-label="categoriesLabel" aria-label="Categories">
+      <button type="button" class="filter-btn" data-category="all" data-i18n="filterAll">All</button>
+      <button type="button" class="filter-btn" data-category="furniture" data-i18n="filterFurniture">Furniture</button>
+      <button type="button" class="filter-btn" data-category="appliances" data-i18n="filterAppliances">Appliances</button>
+      <button type="button" class="filter-btn" data-category="other" data-i18n="filterOther">Other</button>
+    </nav>
+
+    <div id="grid" class="grid" aria-live="polite"></div>
+  </main>
+
+  <!-- Detail view: filled and shown by JavaScript when a card is clicked -->
+  <div id="detail" class="detail" hidden>
+    <div class="detail-panel" role="dialog" aria-modal="true" aria-labelledby="detail-name">
+      <button type="button" id="detail-close" class="detail-close" data-i18n-label="close" aria-label="Close">&times;</button>
+
+      <div class="gallery">
+        <div class="gallery-stage">
+          <div id="gallery-image" class="gallery-image"><!-- main photo inserted here --></div>
+          <button type="button" id="gallery-prev" class="gallery-nav gallery-prev" data-i18n-label="previous" aria-label="Previous photo">&lsaquo;</button>
+          <button type="button" id="gallery-next" class="gallery-nav gallery-next" data-i18n-label="next" aria-label="Next photo">&rsaquo;</button>
+          <span id="gallery-counter" class="gallery-counter"></span>
+        </div>
+        <div id="thumbs" class="thumbs"></div>
+      </div>
+
+      <div class="detail-info">
+        <h2 id="detail-name"></h2>
+        <div>
+          <span id="detail-price" class="price detail-price"></span>
+          <span id="detail-negotiable" class="negotiable" data-i18n="negotiable"></span>
+          <span id="detail-sold" class="badge-sold inline" data-i18n="sold"></span>
+        </div>
+        <p id="detail-description" class="detail-description"></p>
+        <div id="detail-contact" class="contact">
+          <!-- WhatsApp and email buttons, filled by JavaScript -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer container">
+    <p data-i18n="footerText"></p>
+  </footer>
+
+  <script>
+    /* =================================================================
+       1. SETTINGS — change these
+       ================================================================= */
+
+    // WhatsApp number in international format, digits only, no "+" or spaces.
+    // Example for Italy: "393331234567"
+    const WHATSAPP_NUMBER = "391234567890";
+
+    // Email address shown as a fallback contact.
+    const CONTACT_EMAIL = "your.email@example.com";
+
+    /* =================================================================
+       2. PRODUCTS — add, edit or remove items here
+       -----------------------------------------------------------------
+       Each product:
+         id            unique text, no spaces
+         category      "furniture" | "appliances" | "other"
+         status        "available" | "sold"
+         negotiable    true | false
+         startingPrice number, in EUR
+         images        array of paths in the images/ folder (first = main photo)
+         name          { it: "...", en: "...", fr: "..." }
+         description   { it: "...", en: "...", fr: "..." }
+       Missing translations fall back to Italian ("it").
+       ================================================================= */
+    const products = [
+      {
+        id: "oak-table",
+        category: "furniture",
+        status: "available",
+        negotiable: true,
+        startingPrice: 120,
+        images: ["images/oak-table-1.jpg", "images/oak-table-2.jpg"],
+        name: {
+          it: "Tavolo in rovere",
+          en: "Oak dining table",
+          fr: "Table en chêne"
+        },
+        description: {
+          it: "Tavolo da pranzo in rovere massello, 160 x 90 cm. Qualche piccolo segno d'uso sul piano. Per 6 persone.",
+          en: "Solid oak dining table, 160 x 90 cm. A few small signs of use on the top. Seats 6.",
+          fr: "Table à manger en chêne massif, 160 x 90 cm. Quelques petites traces d'usage sur le plateau. 6 places."
+        }
+      },
+      {
+        id: "washing-machine",
+        category: "appliances",
+        status: "available",
+        negotiable: false,
+        startingPrice: 150,
+        images: ["images/washing-machine-1.jpg"],
+        name: {
+          it: "Lavatrice 7 kg",
+          en: "Washing machine 7 kg",
+          fr: "Lave-linge 7 kg"
+        },
+        description: {
+          it: "Lavatrice a carica frontale, 7 kg, classe energetica A. Funziona perfettamente, 3 anni di vita.",
+          en: "Front-loading washing machine, 7 kg, energy class A. Works perfectly, 3 years old.",
+          fr: "Lave-linge à hublot, 7 kg, classe énergétique A. Fonctionne parfaitement, 3 ans."
+        }
+      },
+      {
+        id: "floor-lamp",
+        category: "other",
+        status: "sold",
+        negotiable: true,
+        startingPrice: 25,
+        images: ["images/floor-lamp-1.jpg"],
+        name: {
+          it: "Lampada da terra",
+          en: "Floor lamp",
+          fr: "Lampadaire"
+        },
+        description: {
+          it: "Lampada da terra in metallo nero, altezza 150 cm, con lampadina LED inclusa.",
+          en: "Black metal floor lamp, 150 cm tall, LED bulb included.",
+          fr: "Lampadaire en métal noir, hauteur 150 cm, ampoule LED incluse."
+        }
+      }
+    ];
+
+    /* =================================================================
+       3. TRANSLATIONS — interface text for each language
+       -----------------------------------------------------------------
+       To change a text, edit it in all three blocks.
+       If a key is missing in a language, the English text is used.
+       To add a new language (e.g. "de"): copy the "en" block, rename it
+       to "de", translate it, add "de" to SUPPORTED_LANGS below, and add
+       a <button data-lang="de"> in the language switcher in the HTML.
+       ================================================================= */
+    const SUPPORTED_LANGS = ["it", "en", "fr"];
+    const DEFAULT_LANG = "en"; // used when the browser language is not supported
+
+    const translations = {
+      it: {
+        siteTitle: "Mobili ed elettrodomestici in vendita",
+        siteSubtitle: "Oggetti personali in vendita. Tocca un oggetto per vedere foto e dettagli, poi contattami per informazioni o per fare un'offerta.",
+        footerText: "Solo ritiro di persona. I prezzi sono di partenza: contattami per domande o per trattare.",
+        languageLabel: "Lingua",
+        categoriesLabel: "Categorie",
+        filterAll: "Tutti",
+        filterFurniture: "Mobili",
+        filterAppliances: "Elettrodomestici",
+        filterOther: "Altro",
+        negotiable: "trattabile",
+        sold: "Venduto",
+        noPhoto: "Nessuna foto",
+        close: "Chiudi",
+        previous: "Foto precedente",
+        next: "Foto successiva",
+        photo: "Foto",
+        askInfo: "Chiedi informazioni",
+        emailLink: "oppure invia un'email",
+        whatsappMessage: "Ciao! Sono interessato/a a \"{name}\" ({price}) che ho visto sul tuo sito. È ancora disponibile?",
+        emailSubject: "Informazioni: {name}",
+        emailBody: "Ciao,\n\nsono interessato/a a \"{name}\" ({price}) che ho visto sul tuo sito. È ancora disponibile?\n\nGrazie",
+        noItems: "Nessun oggetto in questa categoria."
+      },
+      en: {
+        siteTitle: "Furniture & appliances for sale",
+        siteSubtitle: "Personal items for sale. Tap an item for photos and details, then contact me for info or to make an offer.",
+        footerText: "Pickup only. Prices are starting prices, contact me to ask questions or negotiate.",
+        languageLabel: "Language",
+        categoriesLabel: "Categories",
+        filterAll: "All",
+        filterFurniture: "Furniture",
+        filterAppliances: "Appliances",
+        filterOther: "Other",
+        negotiable: "negotiable",
+        sold: "Sold",
+        noPhoto: "No photo",
+        close: "Close",
+        previous: "Previous photo",
+        next: "Next photo",
+        photo: "Photo",
+        askInfo: "Ask for info",
+        emailLink: "or send an email",
+        // {name} is replaced with the product name, {price} with its price
+        whatsappMessage: "Hi! I'm interested in \"{name}\" ({price}) that I saw on your site. Is it still available?",
+        emailSubject: "Info: {name}",
+        emailBody: "Hi,\n\nI'm interested in \"{name}\" ({price}) that I saw on your site. Is it still available?\n\nThanks",
+        noItems: "No items in this category."
+      },
+      fr: {
+        siteTitle: "Meubles et électroménager à vendre",
+        siteSubtitle: "Objets personnels à vendre. Touchez un objet pour voir les photos et les détails, puis contactez-moi pour des informations ou pour faire une offre.",
+        footerText: "À retirer sur place uniquement. Les prix sont des prix de départ : contactez-moi pour poser vos questions ou négocier.",
+        languageLabel: "Langue",
+        categoriesLabel: "Catégories",
+        filterAll: "Tout",
+        filterFurniture: "Meubles",
+        filterAppliances: "Électroménager",
+        filterOther: "Autre",
+        negotiable: "négociable",
+        sold: "Vendu",
+        noPhoto: "Pas de photo",
+        close: "Fermer",
+        previous: "Photo précédente",
+        next: "Photo suivante",
+        photo: "Photo",
+        askInfo: "Demander des infos",
+        emailLink: "ou envoyer un e-mail",
+        whatsappMessage: "Bonjour ! Je suis intéressé(e) par « {name} » ({price}) que j'ai vu sur votre site. Est-ce toujours disponible ?",
+        emailSubject: "Renseignements : {name}",
+        emailBody: "Bonjour,\n\nJe suis intéressé(e) par « {name} » ({price}) que j'ai vu sur votre site. Est-ce toujours disponible ?\n\nMerci",
+        noItems: "Aucun objet dans cette catégorie."
+      }
+    };
+
+    /* =================================================================
+       4. STATE
+       ================================================================= */
+    let currentLang = DEFAULT_LANG;
+    let currentCategory = "all"; // "all" | "furniture" | "appliances" | "other"
+    let currentProduct = null;   // product shown in the detail view, or null
+    let currentImageIndex = 0;   // photo shown in the gallery
+    let lastFocusedCard = null;  // to return focus when the detail view closes
+
+    /* =================================================================
+       5. HELPERS
+       ================================================================= */
+
+    // Interface string for the current language (falls back to English).
+    function t(key) {
+      const lang = translations[currentLang] || translations.en;
+      return lang[key] ?? translations.en[key] ?? key;
+    }
+
+    // Product text for the current language (falls back to Italian).
+    function localized(field) {
+      return (field && (field[currentLang] || field.it)) || "";
+    }
+
+    // 120 -> "€120" / "120 €" depending on the language.
+    function formatPrice(amount) {
+      return new Intl.NumberFormat(currentLang, {
+        style: "currency",
+        currency: "EUR",
+        maximumFractionDigits: amount % 1 === 0 ? 0 : 2
+      }).format(amount);
+    }
+
+    // Replace {placeholders} in a text: fill("Hi {name}", { name: "Ann" }) -> "Hi Ann"
+    function fill(template, values) {
+      return template.replace(/\{(\w+)\}/g, (match, key) => values[key] ?? match);
+    }
+
+    // Small helper to create an element with a class and optional text.
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    // Image that turns into a grey "No photo" box if the file is missing.
+    function productImage(src, alt) {
+      if (!src) return el("div", "placeholder", t("noPhoto"));
+      const img = el("img");
+      img.src = src;
+      img.alt = alt;
+      img.loading = "lazy";
+      img.addEventListener("error", () => {
+        img.replaceWith(el("div", "placeholder", t("noPhoto")));
+      });
+      return img;
+    }
+
+    /* =================================================================
+       6. RENDERING
+       ================================================================= */
+
+    // Fill every element marked with data-i18n="key".
+    function applyTranslations() {
+      document.querySelectorAll("[data-i18n]").forEach(node => {
+        node.textContent = t(node.dataset.i18n);
+      });
+      // Buttons that only have an icon get a translated aria-label instead.
+      document.querySelectorAll("[data-i18n-label]").forEach(node => {
+        node.setAttribute("aria-label", t(node.dataset.i18nLabel));
+      });
+      document.title = t("siteTitle");
+    }
+
+    function renderCard(product) {
+      const name = localized(product.name);
+      const isSold = product.status === "sold";
+
+      const card = el("article", "card" + (isSold ? " is-sold" : ""));
+
+      // Clickable part: opens the detail view
+      const main = el("button", "card-main");
+      main.type = "button";
+      main.dataset.id = product.id;
+
+      const media = el("div", "card-media");
+      media.appendChild(productImage(product.images[0], name));
+      if (isSold) media.appendChild(el("span", "badge-sold", t("sold")));
+      main.appendChild(media);
+
+      const body = el("div", "card-body");
+      body.appendChild(el("h2", "card-name", name));
+      const priceLine = el("div");
+      priceLine.appendChild(el("span", "price", formatPrice(product.startingPrice)));
+      if (product.negotiable) priceLine.appendChild(el("span", "negotiable", t("negotiable")));
+      body.appendChild(priceLine);
+      main.appendChild(body);
+      card.appendChild(main);
+
+      // Contact buttons
+      const actions = el("div", "card-actions");
+      actions.appendChild(renderContact(product));
+      card.appendChild(actions);
+
+      return card;
+    }
+
+    /* ---------- Contact links ---------- */
+
+    // https://wa.me/<number>?text=<message in the current language>
+    function whatsappLink(product) {
+      const message = fill(t("whatsappMessage"), {
+        name: localized(product.name),
+        price: formatPrice(product.startingPrice)
+      });
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    }
+
+    // mailto:<email>?subject=<subject with product name>&body=<short message>
+    function emailLink(product) {
+      const values = { name: localized(product.name), price: formatPrice(product.startingPrice) };
+      return `mailto:${CONTACT_EMAIL}` +
+        `?subject=${encodeURIComponent(fill(t("emailSubject"), values))}` +
+        `&body=${encodeURIComponent(fill(t("emailBody"), values))}`;
+    }
+
+    // "Ask for info" (WhatsApp) button + email link for one product.
+    function renderContact(product) {
+      const wrap = el("div", "contact" + (product.status === "sold" ? " is-sold-contact" : ""));
+
+      const wa = el("a", "btn-whatsapp", t("askInfo"));
+      wa.href = whatsappLink(product);
+      wa.target = "_blank";
+      wa.rel = "noopener";
+
+      const mail = el("a", "link-email", t("emailLink"));
+      mail.href = emailLink(product);
+
+      wrap.append(wa, mail);
+      return wrap;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("grid");
+      grid.replaceChildren();
+
+      const visible = currentCategory === "all"
+        ? products
+        : products.filter(p => p.category === currentCategory);
+
+      if (visible.length === 0) {
+        grid.appendChild(el("p", "empty", t("noItems")));
+        return;
+      }
+      visible.forEach(p => grid.appendChild(renderCard(p)));
+    }
+
+    // Highlight the active category button.
+    function renderFilters() {
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.category === currentCategory));
+      });
+    }
+
+    function setCategory(category) {
+      currentCategory = category;
+      renderFilters();
+      renderGrid();
+    }
+
+    /* =================================================================
+       7. DETAIL VIEW AND GALLERY
+       ================================================================= */
+
+    // Fill the detail view with the current product (also used after a language change).
+    function renderDetail() {
+      const p = currentProduct;
+      if (!p) return;
+      const name = localized(p.name);
+
+      document.getElementById("detail-name").textContent = name;
+      document.getElementById("detail-price").textContent = formatPrice(p.startingPrice);
+      document.getElementById("detail-negotiable").hidden = !p.negotiable;
+      document.getElementById("detail-sold").hidden = p.status !== "sold";
+      document.getElementById("detail-description").textContent = localized(p.description);
+      document.getElementById("detail-contact").replaceChildren(renderContact(p));
+
+      // Thumbnails (only when there is more than one photo)
+      const thumbs = document.getElementById("thumbs");
+      thumbs.replaceChildren();
+      if (p.images.length > 1) {
+        p.images.forEach((src, i) => {
+          const btn = el("button", "thumb");
+          btn.type = "button";
+          btn.dataset.index = i;
+          btn.setAttribute("aria-label", `${t("photo")} ${i + 1}`);
+          btn.appendChild(productImage(src, ""));
+          thumbs.appendChild(btn);
+        });
+      }
+
+      showImage(currentImageIndex);
+    }
+
+    // Show photo number i (wraps around at both ends).
+    function showImage(i) {
+      const p = currentProduct;
+      const count = p.images.length;
+      currentImageIndex = count ? (i + count) % count : 0;
+
+      document.getElementById("gallery-image").replaceChildren(
+        productImage(p.images[currentImageIndex], `${localized(p.name)} – ${t("photo")} ${currentImageIndex + 1}`)
+      );
+
+      // Prev/next buttons and counter only when there is more than one photo
+      const several = count > 1;
+      document.getElementById("gallery-prev").hidden = !several;
+      document.getElementById("gallery-next").hidden = !several;
+      const counter = document.getElementById("gallery-counter");
+      counter.hidden = !several;
+      counter.textContent = `${currentImageIndex + 1} / ${count}`;
+
+      document.querySelectorAll("#thumbs .thumb").forEach(btn => {
+        btn.setAttribute("aria-current", String(Number(btn.dataset.index) === currentImageIndex));
+      });
+    }
+
+    function nextImage() { showImage(currentImageIndex + 1); }
+    function prevImage() { showImage(currentImageIndex - 1); }
+
+    function openDetail(id) {
+      const product = products.find(p => p.id === id);
+      if (!product) return;
+      currentProduct = product;
+      currentImageIndex = 0;
+      lastFocusedCard = document.activeElement;
+
+      renderDetail();
+      document.getElementById("detail").hidden = false;
+      document.body.classList.add("no-scroll");
+      document.getElementById("detail-close").focus();
+    }
+
+    function closeDetail() {
+      document.getElementById("detail").hidden = true;
+      document.body.classList.remove("no-scroll");
+      currentProduct = null;
+      if (lastFocusedCard) lastFocusedCard.focus();
+    }
+
+    /* =================================================================
+       8. LANGUAGE
+       ================================================================= */
+
+    // First supported language from the browser settings, otherwise DEFAULT_LANG.
+    function detectLanguage() {
+      const browserLangs = navigator.languages || [navigator.language || ""];
+      for (const code of browserLangs) {
+        const short = String(code).slice(0, 2).toLowerCase(); // "it-IT" -> "it"
+        if (SUPPORTED_LANGS.includes(short)) return short;
+      }
+      return DEFAULT_LANG;
+    }
+
+    // Switch language and redraw everything that contains text.
+    function setLanguage(lang) {
+      if (!SUPPORTED_LANGS.includes(lang)) lang = DEFAULT_LANG;
+      currentLang = lang;
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+      });
+
+      applyTranslations();
+      renderGrid();
+      if (currentProduct) renderDetail(); // keeps the same photo selected
+    }
+
+    /* =================================================================
+       9. START
+       ================================================================= */
+    function init() {
+      setLanguage(detectLanguage()); // also renders the grid
+      renderFilters();
+
+      document.getElementById("lang-switch").addEventListener("click", event => {
+        const btn = event.target.closest(".lang-btn");
+        if (btn) setLanguage(btn.dataset.lang);
+      });
+
+      document.getElementById("filters").addEventListener("click", event => {
+        const btn = event.target.closest(".filter-btn");
+        if (btn) setCategory(btn.dataset.category);
+      });
+
+      // Open the detail view when a card is clicked
+      document.getElementById("grid").addEventListener("click", event => {
+        const cardMain = event.target.closest(".card-main");
+        if (cardMain) openDetail(cardMain.dataset.id);
+      });
+
+      // Close: X button or click on the dark background
+      const detail = document.getElementById("detail");
+      document.getElementById("detail-close").addEventListener("click", closeDetail);
+      detail.addEventListener("click", event => {
+        if (event.target === detail) closeDetail();
+      });
+
+      // Gallery buttons and thumbnails
+      document.getElementById("gallery-prev").addEventListener("click", prevImage);
+      document.getElementById("gallery-next").addEventListener("click", nextImage);
+      document.getElementById("thumbs").addEventListener("click", event => {
+        const thumb = event.target.closest(".thumb");
+        if (thumb) showImage(Number(thumb.dataset.index));
+      });
+
+      // Keyboard: Escape closes, arrow keys change photo
+      document.addEventListener("keydown", event => {
+        if (detail.hidden) return;
+        if (event.key === "Escape") closeDetail();
+        else if (event.key === "ArrowRight") nextImage();
+        else if (event.key === "ArrowLeft") prevImage();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
