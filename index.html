@@ -20,7 +20,7 @@
 
   HOW TO ADD PHOTOS
     Put the photo files in the `images/` folder next to this file and list
-    them in the product's `images` array, e.g. "images/oak-table-1.jpg".
+    them in the product's `images` array, e.g. "images/oak-table_1.jpg".
     If a photo is missing, a grey "no photo" box is shown instead.
 
   HOW TO ADD OR EDIT TRANSLATIONS
@@ -29,7 +29,7 @@
     Product text is inside each product's `name` and `description`.
 
   CONTACT SETTINGS
-    Set WHATSAPP_NUMBER and CONTACT_EMAIL at the top of the <script>.
+    Set CONTACT_EMAIL at the top of the <script>.
   =====================================================================
 -->
 <!DOCTYPE html>
@@ -438,7 +438,7 @@
       white-space: pre-line; /* keeps line breaks written in the description */
     }
 
-    /* ---------- Contact buttons (WhatsApp + email) ---------- */
+    /* ---------- Contact button ---------- */
     .contact {
       display: flex;
       flex-wrap: wrap;
@@ -446,7 +446,7 @@
       gap: 0.5rem 1rem;
     }
 
-    .btn-whatsapp {
+    .btn-contact {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -459,23 +459,15 @@
       text-decoration: none;
     }
 
-    .btn-whatsapp:hover { filter: brightness(1.08); }
+    .btn-contact:hover { filter: brightness(1.08); }
 
     /* Sold items: contact still possible, but the button is less prominent */
-    .is-sold-contact .btn-whatsapp {
+    .is-sold-contact .btn-contact {
       color: var(--accent);
       background: transparent;
     }
 
-    .link-email {
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .link-email:hover { color: var(--text); }
-
-    .btn-whatsapp:focus-visible,
-    .link-email:focus-visible,
+    .btn-contact:focus-visible,
     .gallery-nav:focus-visible,
     .detail-close:focus-visible,
     .thumb:focus-visible {
@@ -536,7 +528,7 @@
     /* Touch screens (phones, tablets): bigger tap targets, about 44px */
     @media (pointer: coarse) {
       .lang-btn,
-      .btn-whatsapp { min-height: 44px; }
+      .btn-contact { min-height: 44px; }
 
       .lang-btn { padding-inline: 1rem; }
 
@@ -547,7 +539,6 @@
 
       .thumb { width: 72px; height: 54px; }
 
-      .link-email { padding: 0.6rem 0.25rem; }
     }
 
     /* Tablets and larger: detail view with photos on the left, text on the right */
@@ -582,7 +573,7 @@
 
       /* Easy-to-tap contact button across the full width */
       .detail-info .contact .contact { flex: 1 1 100%; justify-content: center; }
-      .detail-info .btn-whatsapp { flex: 1 1 100%; }
+      .detail-info .btn-contact { flex: 1 1 100%; }
 
       .grid { gap: 1rem; }
     }
@@ -642,7 +633,7 @@
         </div>
         <p id="detail-description" class="detail-description"></p>
         <div id="detail-contact" class="contact">
-          <!-- WhatsApp and email buttons, filled by JavaScript -->
+          <!-- Contact button, filled by JavaScript -->
         </div>
       </div>
     </div>
@@ -654,6 +645,7 @@
       <p data-i18n="footerPrices"></p>
       <!-- The address and its link are filled from CONTACT_EMAIL by JavaScript -->
       <p><span data-i18n="footerContact"></span> <a id="footer-email"></a>.</p>
+      <p><span data-i18n="footerLeboncoin"></span> <a href="https://www.leboncoin.fr/profile/e2ace83d-5dd2-47c0-804c-7e1a5e766f14" target="_blank" rel="noopener" data-i18n="footerLeboncoinLink"></a>.</p>
     </div>
   </footer>
 
@@ -662,11 +654,7 @@
        1. SETTINGS — change these
        ================================================================= */
 
-    // WhatsApp number in international format, digits only, no "+" or spaces.
-    // Example for Italy: "393331234567"
-    const WHATSAPP_NUMBER = "391234567890";
-
-    // Email address shown as a fallback contact.
+    // Email address used by the "Ask for info" buttons and the footer.
     const CONTACT_EMAIL = "selling.furnitures.01@gmail.com";
 
     /* =================================================================
@@ -690,7 +678,7 @@
         status: "available",
         negotiable: true,
         startingPrice: 60,
-        images: [],
+        images: ["images/wardrobe_1.jpeg", "images/wardrobe_2.jpeg", "images/wardrobe_3.jpeg", "images/wardrobe_4.jpeg"],
         name: {
           it: "Armadio bianco 3 ante",
           en: "White 3-door wardrobe",
@@ -707,7 +695,7 @@
         status: "available",
         negotiable: true,
         startingPrice: 80,
-        images: [],
+        images: ["images/bed-frame_1.jpeg", "images/bed-frame_2.jpeg", "images/bed-frame_3.jpeg"],
         name: {
           it: "Struttura letto con testiera imbottita",
           en: "Bed frame with upholstered headboard",
@@ -724,7 +712,7 @@
         status: "available",
         negotiable: true,
         startingPrice: 170,
-        images: [],
+        images: ["images/dryer_1.jpeg", "images/dryer_2.jpeg", "images/dryer_3.jpeg"],
         name: {
           it: "Asciugatrice Beko DCB816W",
           en: "Beko DCB816W tumble dryer",
@@ -743,8 +731,8 @@
         id: "washing-machine",
         status: "available",
         negotiable: true,
-        startingPrice: 160,
-        images: [],
+        startingPrice: 145,
+        images: ["images/washing-machine_1.jpeg", "images/washing-machine_2.jpeg", "images/washing-machine_3.jpeg", "images/washing-machine_4.jpeg"],
         name: {
           it: "Lavatrice VALBERG WF 812 B W180C",
           en: "VALBERG WF 812 B W180C washing machine",
@@ -764,7 +752,7 @@
         status: "available",
         negotiable: true,
         startingPrice: 110,
-        images: [],
+        images: ["images/fridge_1.jpeg", "images/fridge_2.jpeg", "images/fridge_3.jpeg"],
         name: {
           it: "Frigorifero 2 porte VALBERG",
           en: "VALBERG two-door fridge",
@@ -783,8 +771,8 @@
         id: "microwave",
         status: "available",
         negotiable: true,
-        startingPrice: 40,
-        images: [],
+        startingPrice: 35,
+        images: ["images/microwave_1.jpeg", "images/microwave_2.jpeg", "images/microwave_3.jpeg"],
         name: {
           it: "Microonde grill VALBERG",
           en: "VALBERG grill microwave",
@@ -820,6 +808,8 @@
         footerPickup: "Ritiro e consegna da concordare insieme.",
         footerPrices: "I prezzi sono di partenza e trattabili.",
         footerContact: "Per domande o per trattare, scrivimi a",
+        footerLeboncoin: "Gli stessi articoli sono anche sul mio profilo Leboncoin:",
+        footerLeboncoinLink: "Vai al profilo",
         languageLabel: "Lingua",
         negotiable: "trattabile",
         compareTitle: "Confronta i prezzi",
@@ -832,8 +822,6 @@
         next: "Foto successiva",
         photo: "Foto",
         askInfo: "Chiedi informazioni",
-        emailLink: "oppure invia un'email",
-        whatsappMessage: "Ciao! Sono interessato/a a \"{name}\" ({price}) che ho visto sul tuo sito. È ancora disponibile?",
         emailSubject: "Informazioni: {name}",
         emailBody: "Ciao,\n\nsono interessato/a a \"{name}\" ({price}) che ho visto sul tuo sito. È ancora disponibile?\n\nGrazie",
         noItems: "Nessun oggetto in vendita al momento."
@@ -844,6 +832,8 @@
         footerPickup: "Pickup and delivery to be arranged together.",
         footerPrices: "Prices are starting prices and negotiable.",
         footerContact: "For questions or to negotiate, email me at",
+        footerLeboncoin: "The same items are also on my Leboncoin profile:",
+        footerLeboncoinLink: "View my profile",
         languageLabel: "Language",
         negotiable: "negotiable",
         compareTitle: "Compare prices",
@@ -856,9 +846,7 @@
         next: "Next photo",
         photo: "Photo",
         askInfo: "Ask for info",
-        emailLink: "or send an email",
         // {name} is replaced with the product name, {price} with its price
-        whatsappMessage: "Hi! I'm interested in \"{name}\" ({price}) that I saw on your site. Is it still available?",
         emailSubject: "Info: {name}",
         emailBody: "Hi,\n\nI'm interested in \"{name}\" ({price}) that I saw on your site. Is it still available?\n\nThanks",
         noItems: "No items for sale at the moment."
@@ -869,6 +857,8 @@
         footerPickup: "Retrait et livraison à convenir ensemble.",
         footerPrices: "Les prix sont de départ et négociables.",
         footerContact: "Pour toute question ou pour négocier, écrivez-moi à",
+        footerLeboncoin: "Les mêmes articles sont aussi sur mon profil Leboncoin :",
+        footerLeboncoinLink: "Voir mon profil",
         languageLabel: "Langue",
         negotiable: "négociable",
         compareTitle: "Comparer les prix",
@@ -881,8 +871,6 @@
         next: "Photo suivante",
         photo: "Photo",
         askInfo: "Demander des infos",
-        emailLink: "ou envoyer un e-mail",
-        whatsappMessage: "Bonjour ! Je suis intéressé(e) par « {name} » ({price}) que j'ai vu sur votre site. Est-ce toujours disponible ?",
         emailSubject: "Renseignements : {name}",
         emailBody: "Bonjour,\n\nJe suis intéressé(e) par « {name} » ({price}) que j'ai vu sur votre site. Est-ce toujours disponible ?\n\nMerci",
         noItems: "Aucun objet à vendre pour le moment."
@@ -998,15 +986,6 @@
 
     /* ---------- Contact links ---------- */
 
-    // https://wa.me/<number>?text=<message in the current language>
-    function whatsappLink(product) {
-      const message = fill(t("whatsappMessage"), {
-        name: localized(product.name),
-        price: formatPrice(product.startingPrice)
-      });
-      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
-    }
-
     // mailto:<email>?subject=<subject with product name>&body=<short message>
     function emailLink(product) {
       const values = { name: localized(product.name), price: formatPrice(product.startingPrice) };
@@ -1015,19 +994,14 @@
         `&body=${encodeURIComponent(fill(t("emailBody"), values))}`;
     }
 
-    // "Ask for info" (WhatsApp) button + email link for one product.
+    // "Ask for info" button for one product: opens an email to CONTACT_EMAIL.
     function renderContact(product) {
       const wrap = el("div", "contact" + (product.status === "sold" ? " is-sold-contact" : ""));
 
-      const wa = el("a", "btn-whatsapp", t("askInfo"));
-      wa.href = whatsappLink(product);
-      wa.target = "_blank";
-      wa.rel = "noopener";
+      const btn = el("a", "btn-contact", t("askInfo"));
+      btn.href = emailLink(product);
 
-      const mail = el("a", "link-email", t("emailLink"));
-      mail.href = emailLink(product);
-
-      wrap.append(wa, mail);
+      wrap.appendChild(btn);
       return wrap;
     }
 

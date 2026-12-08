@@ -1,8 +1,8 @@
 # Items for sale
 
 A simple static showcase for my furniture and appliances. It is not a shop:
-no cart, no checkout, no payments. Visitors browse the items and contact me on
-WhatsApp or by email to ask for information or negotiate the price.
+no cart, no checkout, no payments. Visitors browse the items and contact me by
+email to ask for information or negotiate the price.
 
 The whole site is one file, [index.html](index.html), with the CSS and
 JavaScript inside it. There are no libraries and no build step. Product photos
@@ -17,13 +17,10 @@ IT / EN / FR buttons.
 Open `index.html` in a text editor and find the `<script>` section. At the top:
 
 ```js
-const WHATSAPP_NUMBER = "391234567890";        // international format, digits only
 const CONTACT_EMAIL = "your.email@example.com";
 ```
 
-- `WHATSAPP_NUMBER`: your number with the country code, no `+`, spaces or dashes.
-  Italy example: `393331234567`.
-- `CONTACT_EMAIL`: the address used by the "send an email" link.
+- `CONTACT_EMAIL`: the address used by the "Ask for info" buttons and the footer.
 
 ## Add or edit a product
 
@@ -36,7 +33,7 @@ settings. Copy an existing block, paste it after a comma, and change the values:
   status: "available",
   negotiable: true,
   startingPrice: 120,
-  images: ["images/oak-table-1.jpg", "images/oak-table-2.jpg"],
+  images: ["images/oak-table_1.jpg", "images/oak-table_2.jpg"],
   name: {
     it: "Tavolo in rovere",
     en: "Oak dining table",
@@ -72,7 +69,7 @@ delete its block from the array.
 ## Add photos
 
 1. Put the photo files in the `images/` folder, next to `index.html`.
-2. List them in the product's `images` array, for example `"images/oak-table-1.jpg"`.
+2. List them in the product's `images` array, for example `"images/oak-table_1.jpg"`.
 
 File names must match exactly, including upper and lower case, because GitHub
 Pages is case sensitive. Avoid spaces in file names. Keep photos reasonably
@@ -83,7 +80,7 @@ a photo is missing, a grey "No photo" box is shown instead.
 
 - **Product text**: in each product, `name` and `description` have one entry
   per language.
-- **Interface text** (buttons, labels, WhatsApp and email messages): the
+- **Interface text** (buttons, labels, email messages): the
   `translations` object in the `<script>` section, one block per language. In
   the messages, `{name}` and `{price}` are replaced with the product name and
   price.
